@@ -94,10 +94,11 @@ def _find_apk(name, argument, commands, env):
         local = Path(base).expanduser()
         if local.is_dir():
             roots.insert(0, local)
+    owners = ("new-human-shell", "the-third-mountain")
     if root := os.environ.get("ROOT"):
-        roots.append(Path(root).expanduser() / "src/the-third-mountain")
+        roots.extend(Path(root).expanduser() / "src" / owner for owner in owners)
     for base in (cwd, *cwd.parents):
-        roots.extend([base, base / "src/the-third-mountain"])
+        roots.extend([base, *(base / "src" / owner for owner in owners)])
     checkout = None
     for root in roots:
         path = root if root.name == repo else root / repo
