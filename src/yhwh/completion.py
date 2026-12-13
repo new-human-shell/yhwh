@@ -106,7 +106,7 @@ def _open(words, current, interfaces, aliases, android):
         return _options(rest, ANDROID_FLAGS)
     if target in android:
         return _options(rest, ANDROID_FLAGS)
-    if target in {"wnix", "os"}:
+    if target == "wnix":
         return _options(rest, WNIX_FLAGS)
     if target == "--":
         return [] if rest else [("file", "")]
@@ -141,7 +141,7 @@ def complete(args, commands, apps, builtins, aliases, legacy, *, android=()):
         current, *words = words[1:]
     android = set(android)
     names = (apps.keys() | commands.keys() | builtins) - aliases.keys()
-    interfaces = names - builtins - android - {"android", "eve", "os", "wnix"}
+    interfaces = names - builtins - android - {"android", "eve", "wnix"}
     command, *rest = words or [""]
     if not command:
         suggestions = _values(HELP | {"--version"} if current.startswith("-") else names)
@@ -167,7 +167,7 @@ def complete(args, commands, apps, builtins, aliases, legacy, *, android=()):
         suggestions = _cd(rest, current)
     elif command == "open":
         suggestions = _open(rest, current, interfaces, aliases, android)
-    elif command == "os":
+    elif command == "wnix":
         if rest[:1] == ["open"]:
             suggestions = _options(rest[1:], WNIX_FLAGS)
         else:

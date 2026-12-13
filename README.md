@@ -15,15 +15,16 @@ the two terminal layouts. El and Three use Electron, Node.js, and npm. Shdi
 brings the El-style workspace to Linux terminals and consoles. Shaddai opens
 the framed workspace. Each launcher reports the host dependencies it needs.
 
-`yhwh` shows command help. `yhwh NAME ARGS` runs the first executable
-`yhwh-NAME` on `PATH`, forwarding the arguments. Run `yhwh commands` to list the
-commands available in your shell. The compatibility names `default` and
+`yhwh` shows command help. `yhwh NAME ARGS` searches `PATH` for `yhwh-NAME`
+and forwards the arguments. `yhwh wnix ARGS` runs `wnix` directly. Run
+`yhwh commands` to list the commands available in your shell. The names `default` and
 `desktop` open El, and `tty` opens Shaddai.
 
 ## Open apps and virtual machines
 
 ```sh
 yhwh open .
+yhwh open gtk ~/Documents
 yhwh open three ~/Documents
 yhwh open android
 yhwh open health
@@ -50,7 +51,7 @@ Use `--avd NAME` to select another Android virtual device or `--apk FILE` to
 run a particular build.
 
 `yhwh open wnix` runs the graphical Wnix ISO in QEMU with a disposable disk.
-Install it with `yhwh install os` and install `qemu-system-x86_64` and
+Install it with `yhwh install wnix` and install `qemu-system-x86_64` and
 `qemu-img` on the host. The launcher uses an existing ISO when it finds one.
 Use `--iso FILE` to select another image or `--headless` to use the serial
 console.
@@ -63,8 +64,9 @@ yhwh help obsidian
 yhwh completion
 ```
 
-`yhwh install NAME` clones the interface's `yhwh-NAME` repository from
-`the-third-mountain` with Git and runs its `make install`. Either `shdi` or
+`yhwh install NAME` clones the interface's repository from `new-human-shell`
+with Git and runs its `make install`. Most interface repositories use the
+`yhwh-NAME` pattern. `yhwh install wnix` clones `wnix`, and either `shdi` or
 `shaddai` installs both terminal layouts from `yhwh-shaddai`. The source stays in
 `${XDG_DATA_HOME:-~/.local/share}/yhwh/src`, so running the command again can
 fast-forward the same checkout and reinstall it. Set `YHWH_REPO_BASE` to a

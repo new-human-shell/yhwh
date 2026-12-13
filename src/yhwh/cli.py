@@ -22,10 +22,10 @@ FORMS = {
     "shaddai": "yhwh TTY interface, but different.",
     "obsidian": "yhwh Obsidian community plugin.",
     "benammon": "yhwh GTK desktop app.",
-    "sinammon": "yhwh GTK window manager and desktop environment.",
+    "gtk": "yhwh GTK workspace and shell.",
     "three": "yhwh 3D interface.",
     "qde": "yhwh KDE window manager and desktop environment.",
-    "os": "yhwh bootable operating system (Wnix).",
+    "wnix": "yhwh bootable NixOS derivative.",
 }
 APPS = {
     **FORMS,
@@ -34,7 +34,8 @@ APPS = {
     "alarm": "Build the Ten Is Time Android alarm.",
     "eve": "Build the iOS workspace.",
 }
-ALIASES = {"default": "el", "desktop": "el", "tty": "shaddai", "baal": "shaddai"}
+ALIASES = {"default": "el", "desktop": "el", "tty": "shaddai", "baal": "shaddai", "sinammon": "gtk"}
+HIDDEN_ALIASES = {"baal", "sinammon"}
 BUILTINS = {"open", "install", "help", "completion", "commands", "config", "cd"}
 LEGACY = {
     "add", "append", "ask", "begin", "code", "commit", "create",
@@ -53,9 +54,12 @@ def discover():
         try:
             with os.scandir(directory or ".") as entries:
                 for entry in entries:
-                    if not entry.name.startswith("yhwh-"):
+                    if entry.name == "wnix":
+                        name = entry.name
+                    elif entry.name.startswith("yhwh-") and entry.name not in {"yhwh-os", "yhwh-wnix"}:
+                        name = entry.name[5:]
+                    else:
                         continue
-                    name = entry.name[5:]
                     if name in commands or not NAME.fullmatch(name):
                         continue
                     try:
@@ -89,7 +93,7 @@ def manual(args, commands):
         raise ValueError("usage: yhwh help [COMMAND]")
     name = ALIASES.get(args[0], args[0]) if args else "yhwh"
     executable = commands.get(name)
-    page = "yhwh" if not args or name == "yhwh" else f"yhwh-{name}"
+    page = name if name in {"yhwh", "wnix"} else f"yhwh-{name}"
     prefixes = [default_prefix(), Path(sys.prefix), Path(site.USER_BASE)]
     if executable:
         prefixes.insert(0, executable.parent.parent)
@@ -162,8 +166,8 @@ device with stock Android.""")
         target = rest.pop(0) if rest and rest[0] in ANDROID_APPS else "adam"
     if target in ANDROID_APPS:
         return open_android(target, rest, commands)
-    if target in {"wnix", "os"}:
-        return launch("os", ["open", *rest], commands)
+    if target == "wnix":
+        return launch("wnix", ["open", *rest], commands)
     if target == "eve":
         raise ValueError("Emulated mobile launches currently support Android. Run 'yhwh eve' to build Eve.")
     selected = ALIASES.get(target, target)
@@ -189,7 +193,7 @@ def dispatch(args, commands):
         if rest:
             raise ValueError("usage: yhwh commands")
         names = BUILTINS | (commands.keys() - ALIASES.keys())
-        names |= {alias for alias, target in ALIASES.items() if alias != "baal" and target in commands}
+        names |= {alias for alias, target in ALIASES.items() if alias not in HIDDEN_ALIASES and target in commands}
         if "el" in commands:
             names |= LEGACY
         print("\n".join(sorted(names)))
@@ -201,7 +205,7 @@ def dispatch(args, commands):
     if name == "install":
         return install(rest, ALIASES, APPS)
     if name == "config":
-        interfaces = (APPS.keys() | commands.keys()) - ANDROID_APPS.keys() - {"os", "eve", "wnix", "android"}
+        interfaces = (APPS.keys() | commands.keys()) - ANDROID_APPS.keys() - {"eve", "wnix", "android"}
         return config(rest, interfaces, ALIASES)
     if name == "help":
         return manual(rest, commands)

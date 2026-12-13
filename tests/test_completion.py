@@ -24,8 +24,8 @@ class CompletionTests(unittest.TestCase):
     def test_top_level_lists_canonical_commands(self):
         suggestions = self.complete()
         self.assertTrue({"value\tcd", "value\tconfig", "value\tcustom", "value\tel",
-                         "value\tshdi", "value\tshaddai"} <= suggestions)
-        self.assertFalse({"value\tbaal", "value\tdesktop", "value\t@-set"} & suggestions)
+                         "value\tshdi", "value\tshaddai", "value\tgtk", "value\twnix"} <= suggestions)
+        self.assertFalse({"value\tbaal", "value\tdesktop", "value\t@-set", "value\tsinammon", "value\tos"} & suggestions)
         self.assertEqual(self.complete(current="-"), {"value\t-h", "value\t--help", "value\t--version"})
 
     def test_open_separates_interface_and_path_completion(self):
@@ -37,6 +37,8 @@ class CompletionTests(unittest.TestCase):
         self.assertEqual(self.complete("open", current="./"), {"file\t"})
         self.assertEqual(self.complete("open", "--"), {"file\t"})
         self.assertEqual(self.complete("open", "el"), {"file\t"})
+        self.assertEqual(self.complete("open", "wnix", "--iso"), {"file\t"})
+        self.assertEqual(self.complete("wnix", "open", "--iso"), {"file\t"})
 
     def test_cd_completes_one_directory_with_optional_all_flag(self):
         self.assertEqual(self.complete("cd"), {"directory\t", "directory-key\t"})
@@ -47,7 +49,7 @@ class CompletionTests(unittest.TestCase):
     def test_config_completes_native_interfaces(self):
         suggestions = self.complete("config", "default-interface")
         self.assertTrue({"value\t--unset", "value\tcustom", "value\tel"} <= suggestions)
-        self.assertFalse({"value\tadam", "value\tdesktop", "value\tos"} & suggestions)
+        self.assertFalse({"value\tadam", "value\tdesktop", "value\twnix"} & suggestions)
 
     def test_bash_completion_install_preserves_existing_startup(self):
         with TemporaryDirectory() as directory, patch.dict("os.environ", {"XDG_DATA_HOME": directory}):

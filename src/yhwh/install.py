@@ -41,9 +41,12 @@ def install(args, aliases, apps):
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
     sources = data.expanduser().resolve() / "yhwh" / "src"
     sources.mkdir(parents=True, exist_ok=True)
-    base = os.environ.get("YHWH_REPO_BASE") or "https://github.com/the-third-mountain"
+    base = os.environ.get("YHWH_REPO_BASE") or "https://github.com/new-human-shell"
     local = Path(base).expanduser()
-    repositories = dict.fromkeys(f"yhwh-{'shaddai' if name == 'shdi' else name}" for name in names)
+    repositories = dict.fromkeys(
+        name if name == "wnix" else f"yhwh-{'shaddai' if name == 'shdi' else name}"
+        for name in names
+    )
     for repo in repositories:
         url = str(local.resolve() / repo) if local.is_dir() else f"{base.rstrip('/')}/{repo}.git"
         checkout = sources / repo
