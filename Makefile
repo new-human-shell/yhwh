@@ -36,3 +36,7 @@ uninstall-man:
 pypi:
 	"$(PYTHON)" -m build
 	"$(PYTHON)" -m twine check --strict dist/*
+
+
+.PHONY: db
+db: ; @cat -- README.md
