@@ -47,12 +47,36 @@ class OpenTests(unittest.TestCase):
             dispatch(["open", "--", "android"], self.commands)
             launch.assert_called_once_with("three", ["android"], self.commands)
 
-    def test_bare_command_shows_help(self):
+    def test_bare_command_chooses_the_shell_interface(self):
+        commands = {**self.commands, "shdi": Path("/bin/yhwh-shdi")}
+        cases = [
+            ("/dev/tty2", {"DISPLAY": ":0"}, "shdi"),
+            ("/dev/console", {}, "shdi"),
+            ("/dev/pts/3", {"DISPLAY": ":0"}, "el"),
+            ("/dev/pts/3", {"WAYLAND_DISPLAY": "wayland-0"}, "el"),
+            ("/dev/pts/3", {}, "shdi"),
+        ]
+        for terminal, environment, interface in cases:
+            with (
+                self.subTest(terminal=terminal, environment=environment),
+                patch.dict("os.environ", environment, clear=True),
+                patch("yhwh.cli.sys.platform", "linux"),
+                patch("yhwh.cli.os.ttyname", side_effect=[OSError(), terminal, terminal]),
+                patch("yhwh.cli.os.execv") as execute,
+            ):
+                dispatch([], commands)
+                execute.assert_called_once_with(commands[interface], [str(commands[interface])])
+
+    def test_help_flags_show_the_command_overview(self):
         installed = {**self.commands, "baal": Path("/bin/yhwh-baal"), "custom": Path("/bin/yhwh-custom")}
-        with redirect_stdout(StringIO()) as output, patch("yhwh.cli.launch") as launch:
-            self.assertEqual(dispatch([], installed), 0)
-        launch.assert_not_called()
-        help_text = output.getvalue()
+        outputs = []
+        for flag in ("-h", "--help"):
+            with redirect_stdout(StringIO()) as output, patch("yhwh.cli.launch") as launch:
+                self.assertEqual(dispatch([flag], installed), 0)
+            launch.assert_not_called()
+            outputs.append(output.getvalue())
+        self.assertEqual(*outputs)
+        help_text = outputs[0]
         self.assertIn("Usage: yhwh", help_text)
         forms = help_text.split("\n\n", 3)[2]
         self.assertEqual([line.split()[0] for line in forms.splitlines()],

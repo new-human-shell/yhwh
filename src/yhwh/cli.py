@@ -174,9 +174,22 @@ device with stock Android.""")
     return launch(default, rest if target == "--" else args, commands)
 
 
+def shell_interface():
+    for fd in (0, 1, 2):
+        try:
+            terminal = os.ttyname(fd)
+        except OSError:
+            continue
+        if re.fullmatch(r"/dev/(?:tty[0-9]+|console)", terminal):
+            return "shdi"
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY") or sys.platform == "darwin":
+        return "el"
+    return "shdi"
+
+
 def dispatch(args, commands):
     if not args:
-        return show_help(commands)
+        return launch(shell_interface(), [], commands)
     name, *rest = args
     if name in {"-h", "--help"}:
         return show_help(commands)

@@ -15,8 +15,10 @@ the two terminal layouts. El and Three use Electron, Node.js, and npm. Shdi
 brings the El-style workspace to Linux terminals and consoles. Shaddai opens
 the framed workspace. Each launcher reports the host dependencies it needs.
 
-`yhwh` shows command help. `yhwh NAME ARGS` searches `PATH` for `yhwh-NAME`
-and forwards the arguments. `yhwh wnix ARGS` runs `wnix` directly. Run
+`yhwh` opens El in a graphical session or Shdi at a console or terminal
+without a display. Use `yhwh -h` or `yhwh --help` for the command overview.
+`yhwh NAME ARGS` searches `PATH` for `yhwh-NAME` and forwards the arguments.
+`yhwh wnix ARGS` runs `wnix` directly. Run
 `yhwh commands` to list the commands available in your shell. The names `default` and
 `desktop` open El, and `tty` opens Shaddai.
 
