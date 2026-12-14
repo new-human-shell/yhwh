@@ -24,8 +24,9 @@ class CompletionTests(unittest.TestCase):
     def test_top_level_lists_canonical_commands(self):
         suggestions = self.complete()
         self.assertTrue({"value\tcd", "value\tconfig", "value\tcustom", "value\tel",
-                         "value\tshdi", "value\tshaddai", "value\tgtk", "value\twnix"} <= suggestions)
-        self.assertFalse({"value\tbaal", "value\tdesktop", "value\t@-set", "value\tsinammon", "value\tos"} & suggestions)
+                         "value\tshdi", "value\tshaddai", "value\twnix"} <= suggestions)
+        self.assertFalse({"value\tbaal", "value\tdesktop", "value\t@-set", "value\tgtk",
+                          "value\tbenammon", "value\tqde", "value\tsinammon", "value\tos"} & suggestions)
         self.assertEqual(self.complete(current="-"), {"value\t-h", "value\t--help", "value\t--version"})
 
     def test_open_separates_interface_and_path_completion(self):

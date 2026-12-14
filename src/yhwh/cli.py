@@ -21,10 +21,7 @@ FORMS = {
     "shdi": "yhwh TTY interface. From שדי, bc TTYs.",
     "shaddai": "yhwh TTY interface, but different.",
     "obsidian": "yhwh Obsidian community plugin.",
-    "benammon": "yhwh GTK desktop app.",
-    "gtk": "yhwh GTK workspace and shell.",
     "three": "yhwh 3D interface.",
-    "qde": "yhwh KDE window manager and desktop environment.",
     "wnix": "yhwh bootable NixOS derivative.",
 }
 APPS = {
@@ -34,8 +31,8 @@ APPS = {
     "alarm": "Build the Ten Is Time Android alarm.",
     "eve": "Build the iOS workspace.",
 }
-ALIASES = {"default": "el", "desktop": "el", "tty": "shaddai", "baal": "shaddai", "sinammon": "gtk"}
-HIDDEN_ALIASES = {"baal", "sinammon"}
+ALIASES = {"default": "el", "desktop": "el", "tty": "shaddai", "baal": "shaddai"}
+HIDDEN_ALIASES = {"baal"}
 BUILTINS = {"open", "install", "help", "completion", "commands", "config", "cd"}
 LEGACY = {
     "add", "append", "ask", "begin", "code", "commit", "create",

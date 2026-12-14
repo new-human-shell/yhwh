@@ -10,7 +10,7 @@ from yhwh.cli import discover, dispatch
 
 class OpenTests(unittest.TestCase):
     def setUp(self):
-        self.commands = {"el": Path("/bin/yhwh-el"), "gtk": Path("/bin/yhwh-gtk"), "wnix": Path("/bin/wnix")}
+        self.commands = {"el": Path("/bin/yhwh-el"), "wnix": Path("/bin/wnix")}
 
     def test_android_selects_an_emulated_app(self):
         with patch("yhwh.cli.open_android") as emulator:
@@ -28,19 +28,10 @@ class OpenTests(unittest.TestCase):
     def test_discovery_finds_the_canonical_launchers_on_path(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"PATH": directory}):
             bin_dir = Path(directory)
-            for name in ("yhwh-gtk", "wnix", "yhwh-wnix"):
+            for name in ("yhwh-el", "wnix", "yhwh-wnix"):
                 executable = bin_dir / name
                 executable.touch(mode=0o755)
-            self.assertEqual(discover(), {"gtk": bin_dir / "yhwh-gtk", "wnix": bin_dir / "wnix"})
-
-    def test_gtk_session_and_existing_default_use_the_gtk_launcher(self):
-        with patch("yhwh.cli.os.execv") as execute:
-            dispatch(["gtk", "--session"], self.commands)
-            execute.assert_called_once_with(self.commands["gtk"], ["/bin/yhwh-gtk", "--session"])
-            execute.reset_mock()
-            with patch("yhwh.cli.configured_interface", return_value="sinammon"):
-                dispatch(["open", "my document.md"], self.commands)
-            execute.assert_called_once_with(self.commands["gtk"], ["/bin/yhwh-gtk", "my document.md"])
+            self.assertEqual(discover(), {"el": bin_dir / "yhwh-el", "wnix": bin_dir / "wnix"})
 
     def test_native_alias_preserves_path(self):
         with patch("yhwh.cli.launch") as launch:
@@ -65,7 +56,7 @@ class OpenTests(unittest.TestCase):
         self.assertIn("Usage: yhwh", help_text)
         forms = help_text.split("\n\n", 3)[2]
         self.assertEqual([line.split()[0] for line in forms.splitlines()],
-                         ["el", "shdi", "shaddai", "obsidian", "benammon", "gtk", "three", "qde", "wnix"])
+                         ["el", "shdi", "shaddai", "obsidian", "three", "wnix"])
         self.assertNotIn("  baal ", help_text)
         self.assertIn("  custom ", help_text)
 
@@ -102,10 +93,8 @@ class OpenTests(unittest.TestCase):
             self.assertEqual(Path(clone.args[0][-2]), Path(directory) / "yhwh-shaddai")
             self.assertEqual(build.kwargs["cwd"], Path(directory) / "yhwh/src/yhwh-shaddai")
             execute.reset_mock()
-            self.assertEqual(dispatch(["install", "gtk", "wnix"], self.commands), 0)
-            clone_gtk, build_gtk, clone_wnix, build_wnix = execute.call_args_list
-            self.assertEqual(Path(clone_gtk.args[0][-2]), Path(directory) / "yhwh-gtk")
-            self.assertEqual(build_gtk.kwargs["cwd"], Path(directory) / "yhwh/src/yhwh-gtk")
+            self.assertEqual(dispatch(["install", "wnix"], self.commands), 0)
+            clone_wnix, build_wnix = execute.call_args_list
             self.assertEqual(Path(clone_wnix.args[0][-2]), Path(directory) / "wnix")
             self.assertEqual(build_wnix.kwargs["cwd"], Path(directory) / "yhwh/src/wnix")
 
