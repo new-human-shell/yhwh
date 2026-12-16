@@ -26,7 +26,7 @@ without a display. Use `yhwh -h` or `yhwh --help` for the command overview.
 
 ```sh
 yhwh open .
-yhwh open gtk ~/Documents
+yhwh open el ~/Documents
 yhwh open three ~/Documents
 yhwh open android
 yhwh open health
@@ -43,8 +43,10 @@ These commands store the setting in `~/.rc`, a symlink to `~/.global/etc/rc`.
 From a YHWH shell it uses that shell's tab. From another terminal it uses
 the active tab. Pass `--all` to change every open workspace tab.
 
-`yhwh open android` starts Adam, the main YHWH Android app. The emulator
-uses stock Android with a Galaxy S26 Ultra display profile. Install the
+The current Android and iOS app lives in [YHWH Mobile](https://github.com/new-human-shell/yhwh-mobile).
+`yhwh open android` starts [Adam](https://github.com/yhwhs-sacred-landfill/yhwh-adam),
+the earlier Android app. The emulator uses stock Android with a Galaxy S26
+Ultra display profile. Install the
 Android SDK Platform Tools, Emulator, and an Android 16 (API 36) system
 image for your host. Set `ANDROID_HOME` to your SDK if it lives outside its
 usual location. The launcher can use a nearby app checkout or an APK installed
