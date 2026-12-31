@@ -114,8 +114,10 @@ verify official builds. For a retry from any device open [Update apps](https://g
 choose **Run workflow** on **master** and pick the app. Use Health Original
 for the walk tracker. The separate Health Journal has its own repository.
 
-`bin/publish-yhwh-apk health`, `alarm`, `weboard` and `weather` queue the
-corresponding hosted publishers with GitHub CLI. An optional file argument
-from old scripts is ignored with a warning. The historical Adam and Files
-downloads are outside the current mobile catalog and still use the legacy
-standalone APK helper.
+`bin/publish-yhwh-apk` queues the same jobs with GitHub CLI. Use `health`,
+`alarm`, `weboard`, `weather`, `cloud` or `mobile`. Older callers can also
+pass a filename. The command ignores local files and uses committed source.
+
+The standalone `adam` and `files` options build on GitHub. These downloads
+are separate from the current catalog. Each needs its original Android
+signing record in Cloudflare before an in-place release can succeed.

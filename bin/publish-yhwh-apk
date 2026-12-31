@@ -1,51 +1,30 @@
 #!/usr/bin/env python3
-"""Queue a hosted mobile update, or publish a legacy standalone APK."""
+"""Queue the selected app on the shared hosted publisher."""
 
 import argparse
 import os
-from pathlib import Path
 import shutil
 import sys
 
 
-HOST = "thedynamiclinker.com"
 HOSTED = {"health": "Health Original", "alarm": "Alarm", "weboard": "We Board",
-          "weather": "Weather", "cloud": "YHWH Cloud", "mobile": "YHWH Mobile"}
-LEGACY = {"adam": "yhwh-android.apk", "files": "yhwh-files.apk"}
+          "weather": "Weather", "cloud": "YHWH Cloud", "mobile": "YHWH Mobile",
+          "adam": "Adam", "files": "Files"}
 HUB = "thedynamiclinker/thedynamiclinker.com"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("app", choices=sorted(HOSTED.keys() | LEGACY.keys()))
-    parser.add_argument("apk", type=Path, nargs="?", help="legacy Adam and Files only")
+    parser.add_argument("app", choices=sorted(HOSTED))
+    parser.add_argument("apk", nargs="?", help="ignored for compatibility with old commands")
     args = parser.parse_args()
 
-    if args.app in HOSTED:
-        if args.apk is not None:
-            print("Ignoring local APK. Queuing the published source build.", file=sys.stderr)
-        if not shutil.which("gh"):
-            parser.error(f"Choose {HOSTED[args.app]} at https://github.com/{HUB}/actions/workflows/update-apps.yml")
-        os.execlp("gh", "gh", "workflow", "run", "update-apps.yml", "--repo", HUB,
-                  "--ref", "master", "-f", "app=" + HOSTED[args.app])
-    if args.apk is None:
-        parser.error("the legacy standalone app needs an APK")
-
-    owner = Path(__file__).resolve().parents[2]
-    candidates = (
-        owner.parent / "thedynamiclinker/the-third-mountain/bin/publish-apk",
-        owner / "the-third-mountain/bin/publish-apk",
-    )
-    publisher = next(
-        (str(path) for path in candidates if path.is_file() and os.access(path, os.X_OK)),
-        None,
-    ) or shutil.which("publish-apk")
-    if not publisher:
-        parser.error("check out thedynamiclinker/the-third-mountain under src/ "
-                     "or put its bin/publish-apk on PATH")
-
-    url = f"https://{HOST}/yhwh/android/{LEGACY[args.app]}"
-    os.execv(publisher, [publisher, "--name", f"yhwh-apk-{args.app}", "--", str(args.apk), url])
+    if args.apk is not None:
+        print("Ignoring local APK. Queuing the committed build.", file=sys.stderr)
+    if not shutil.which("gh"):
+        parser.error(f"Choose {HOSTED[args.app]} at https://github.com/{HUB}/actions/workflows/update-apps.yml")
+    os.execlp("gh", "gh", "workflow", "run", "update-apps.yml", "--repo", HUB,
+              "--ref", "master", "-f", "app=" + HOSTED[args.app])
 
 
 if __name__ == "__main__":
