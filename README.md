@@ -109,8 +109,13 @@ the release tools.
 
 ## Publish Android APKs
 
-Run `bin/publish-yhwh-apk APP FILE.apk` from a checkout to publish to the
-existing Android download routes. Run it with `--help` to list the app names.
-Check out [LD’s shared publishing tools](https://github.com/thedynamiclinker/the-third-mountain)
-beside this repository or put its `bin` on `PATH`. Authenticate Wrangler to
-the Cloudflare account that manages the downloads.
+Push app changes to their shipping branch. The hosted publishers sign and
+verify official builds. For a retry from any device open [Update apps](https://github.com/thedynamiclinker/thedynamiclinker.com/actions/workflows/update-apps.yml),
+choose **Run workflow** on **master** and pick the app. Use Health Original
+for the walk tracker. The separate Health Journal has its own repository.
+
+`bin/publish-yhwh-apk health`, `alarm`, `weboard` and `weather` queue the
+corresponding hosted publishers with GitHub CLI. An optional file argument
+from old scripts is ignored with a warning. The historical Adam and Files
+downloads are outside the current mobile catalog and still use the legacy
+standalone APK helper.
